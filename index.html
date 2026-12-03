@@ -133,6 +133,8 @@ body.ns #v>.card.todo{min-height:130px}#fx .fxk{font-size:15px;max-width:80%;mar
 .zlist .zg{overflow:visible;overscroll-behavior:auto;flex:none;min-height:auto}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0;flex:none}.sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
 .isl span.pend{background:linear-gradient(135deg,#ffd76a,#ffb3de)}.rvc.glow{text-shadow:0 0 18px #ffd76a,0 0 30px #ff9bd2}
+.sbj{margin-top:6px}.sbr{display:grid;grid-template-columns:minmax(4em,6.5em) 1fr auto;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.sbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbr i{display:block;height:8px;border-radius:4px;background:var(--sea)}.sbr b{font-weight:400;color:var(--sub);font-size:12px;white-space:nowrap}
 </style></head><body><main>
 <div class="top"><h1>🏝️ 勉強アイランド</h1><div style="display:flex;align-items:center;gap:10px"><span class="clk"></span><div class="badge" id="st"></div></div></div>
 <div id="v"></div></main>
@@ -249,11 +251,14 @@ function cal(){const n=new Date(),f=new Date(n.getFullYear(),n.getMonth()+cm,1),
  for(let d=1;d<=nd;d++){const k=Y+"-"+pad(M+1)+"-"+pad(d),r=S.days[k],ra=r?Math.min(1,r.sec/(r.goal*60)):0;
   if(r){sum+=r.sec;if(r.sec>=60)days++;if(ok(k))ach++;for(const q in r.by)by[q]=(by[q]||0)+r.by[q]}
   c+='<i data-ck="'+k+'" class="'+(ok(k)?"ok ":"")+(k==key()?"td":"")+'" style="background:color-mix(in srgb,var(--sea) '+Math.round(r?12+50*ra:0)+'%,var(--bg))">'+d+'</i>'}
- const g=x=>x>=60?Math.floor(x/60)+"時間"+(x%60?x%60+"分":""):x+"分",top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>esc(x[0])+" "+g(Math.floor(x[1]/60))).join(" ・ ");
- return'<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><button class="chip" data-cm="-1">‹</button><h2 style="margin:0">'+Y+"年"+(M+1)+'月</h2><button class="chip" data-cm="1"'+(cm>=0?" disabled":"")+'>›</button></div><div class="cal">'+c+'</div><div class="dt" id="dc">日付をタップ(パソコンはカーソルを合わせる)すると詳しく見られます。</div><p class="sub">'+(sum?"今月 "+g(Math.floor(sum/60))+" / 勉強した日 "+days+"日 / 目標達成 "+ach+"日"+(top?"<br>科目別:"+top:""):"この月の記録はまだありません。")+'</p></div>'}
+ const g=x=>x>=60?Math.floor(x/60)+"時間"+(x%60?x%60+"分":""):x+"分";
+ const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),tot=rows.reduce((a,x)=>a+x[1],0);if(sum-tot>=60)rows.push(["（科目の記録なし）",sum-tot]);
+ const mm=distMin(rows.map(x=>x[1]),Math.floor(sum/60)),mx=Math.max(1,...rows.map(x=>x[1])),sb=rows.length?'<div class="sbj"><div class="sub" style="margin:8px 0 2px">科目別の勉強時間</div>'+rows.map((x,i)=>'<div class="sbr"><span>'+esc(x[0])+'</span><i style="width:'+Math.max(3,x[1]/mx*100)+'%"></i><b>'+g(mm[i])+" ("+Math.round(x[1]/sum*100)+"%)</b></div>").join("")+'</div>':"";
+ return'<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><button class="chip" data-cm="-1">‹</button><h2 style="margin:0">'+Y+"年"+(M+1)+'月</h2><button class="chip" data-cm="1"'+(cm>=0?" disabled":"")+'>›</button></div><div class="cal">'+c+'</div><div class="dt" id="dc">日付をタップ(パソコンはカーソルを合わせる)すると詳しく見られます。</div><p class="sub">'+(sum?"今月 "+g(Math.floor(sum/60))+" / 勉強した日 "+days+"日 / 目標達成 "+ach+"日":"この月の記録はまだありません。")+'</p>'+sb+'</div>'}
 const showCal=e=>{const c=e.target.closest&&e.target.closest("[data-ck]"),b=$("#dc");if(!c||!b)return;b.innerHTML=dayInfo(c.dataset.ck);document.querySelectorAll(".cal i").forEach(x=>x.classList.toggle("sel",x===c))};
 ["mouseover","click","focusin"].forEach(t=>$("#v").addEventListener(t,showCal));
-function dayInfo(k){const r=S.days[k],dn=["日","月","火","水","木","金","土"],d=new Date(k.replace(/-/g,"/")),f=x=>x>=60?Math.floor(x/60)+"時間"+(x%60?x%60+"分":""):x+"分",m=Math.floor((r?r.sec:0)/60),by=r?Object.entries(r.by||{}).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+" "+f(Math.floor(x[1]/60))):[];
+function distMin(v,M){const ex=v.map(x=>x/60),fl=ex.map(Math.floor);let l=M-fl.reduce((a,b)=>a+b,0);ex.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(q=>{if(l>0){fl[q[1]]++;l--}});return fl}
+function dayInfo(k){const r=S.days[k],dn=["日","月","火","水","木","金","土"],d=new Date(k.replace(/-/g,"/")),f=x=>x>=60?Math.floor(x/60)+"時間"+(x%60?x%60+"分":""):x+"分",m=Math.floor((r?r.sec:0)/60),be=r?Object.entries(r.by||{}).sort((a,b)=>b[1]-a[1]):[],rs=r?r.sec-be.reduce((a,x)=>a+x[1],0):0;if(rs>=60)be.push(["（科目の記録なし）",rs]);const dm=distMin(be.map(x=>x[1]),m),by=be.map((x,i)=>esc(x[0])+" "+f(dm[i]));
  return "<b>"+(d.getMonth()+1)+"/"+d.getDate()+"("+dn[d.getDay()]+")</b> 勉強 "+f(m)+(r?" / 目標 "+f(r.goal)+"(達成率 "+Math.round(r.sec/(r.goal*60)*100)+"%"+(ok(k)?" ✅":"")+")":"")+(by.length?"<br>科目別:"+by.join(" ・ "):"")+(tdOf(k).length?"<br>やること "+tdOf(k).filter(x=>x.d).length+"/"+tdOf(k).length+" 完了":"")}
 const showDay=e=>{const c=e.target.closest&&e.target.closest("[data-k]"),b=$("#dt");if(!c||!b)return;b.innerHTML=dayInfo(c.dataset.k);document.querySelectorAll(".wk div").forEach(x=>x.classList.toggle("sel",x===c))};
 ["mouseover","click","focusin"].forEach(t=>$("#v").addEventListener(t,showDay));
