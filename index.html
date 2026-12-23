@@ -224,7 +224,7 @@ function tick(){if(S.run&&!S.run.paused){const n=Date.now(),g=(n-(S.run.lt||n))/
 function home(){const run=!!S.run;
  return pills()+'<div class="card">'+seg(run)+'<div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sun)"/><stop offset="1" style="stop-color:#ff8a5b"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ln)" stroke-width="9"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="url(#rg2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+CIRC+'" stroke-dashoffset="'+CIRC+'"/></svg><div class="c"><div id="tm">00:00</div></div></div><div class="sub" id="td" style="text-align:center;margin-top:4px"></div>'
  +'<div class="chips">'+S.subj.map((s,i)=>'<button class="chip'+(i==S.cur?" on":"")+'" data-s="'+i+'"'+(run?" disabled":"")+'>'+esc(s)+'</button>').join("")+(run?"":'<button class="chip" data-add="1">＋</button>')+'</div>'
- +(run?'<button class="go" data-ps="1">'+(S.run.paused?"▶ 再開":"⏸ 一時停止")+'</button><div style="height:10px"></div>':'')+'<button class="go'+(run?" stop":"")+'" id="go">'+(run?"おわる":"はじめる")+'</button>'+(run?'<button class="lnk" data-fx="1">集中画面にする</button>':'')+'</div>'+todoCard()
+ +(run?'<button class="go" data-ps="1">'+(S.run.paused?"▶ 再開":"⏸ 一時停止")+'</button><div style="height:10px"></div>':'')+'<button class="go'+(run?" stop":"")+'" id="go">'+(run?"おわる":"はじめる")+'</button>'+(run?'<button class="lnk" data-fx="1">集中画面にする</button>':'')+'</div>'+testPlanCard()
  }
 const fmtT=s=>{const m=Math.floor(s/60),h=Math.floor(m/60);return h?h+"時間"+(m%60?m%60+"分":""):m+"分"};
 function islV(){const p=S.rem+el(),tot=(Object.values(S.days).reduce((a,r)=>a+r.sec,0)+el())/3600,v=lvOf(tot,LP),nx=LP[v+1];
@@ -292,13 +292,16 @@ const showItem=e=>{const b=$("#idt");if(!b||!e.target.closest)return;if(e.target
  const c=e.target.closest("[data-ii]");if(!c)return;const i=+c.dataset.ii;if(selItem===i)return selClose();
  selClose();selItem=i;b.className="dt on";b.innerHTML=itemInfo(i);c.classList.add("sel")};
 $("#v").addEventListener("click",showItem);
-function examPill(){const x=S.exam;if(!x||!x.date)return"";const d=Math.round((new Date(x.date.replace(/-/g,"/"))-new Date(new Date().toDateString()))/864e5);if(d<0)return"";
- return'<button class="pill" data-ex="1">📅 '+esc(x.name||"試験")+(d?" まで あと <b>"+d+"</b> 日":" は今日!がんばれ💪")+'</button>'}
-function examForm(){const x=S.exam||{},o=document.createElement("div");o.className="ov";
- o.innerHTML='<div class="card"><h2 style="margin-top:0">試験日</h2><input class="xn" placeholder="試験の名前(例:期末テスト)" maxlength="12" value="'+esc(x.name||"")+'"><input class="xd" type="date" value="'+esc(x.date||"")+'"><p class="sub">ホームに「あと○日」と表示されます。</p><button class="sm xok">保存</button> <button class="lnk xdl">消す</button> <button class="lnk xcx">やめる</button></div>';
+function examPill(){return""}
+function testPlanCard(){const x=S.exam;if(!x||!x.date)return'<div class="card plan-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0;font-size:16px">📚 テスト計画</h2><button class="chip" data-ex="1">＋ 計画を作る</button></div><p class="sub" style="margin:8px 0 0">テスト日と教科ごとの目標・重点範囲を決めて、勉強の方針を整理しよう。</p></div>';
+ const d=Math.round((new Date(x.date.replace(/-/g,"/"))-new Date(new Date().toDateString()))/864e5),left=d<0?"実施日を過ぎています":d===0?"今日がテスト！":"あと"+d+"日";
+ const plans=x.plans||{},rows=S.subj.map(s=>{const p=plans[s]||{};return'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--ln)"><b>'+esc(s)+'</b><span class="sub" style="text-align:right">'+(p.target? "目標 "+esc(p.target)+"点":"目標未設定")+(p.focus?" ・ "+esc(p.focus):"")+'</span></div>'}).join("");
+ return'<div class="card plan-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0;font-size:16px">📚 テスト計画</h2><button class="chip" data-ex="1">編集</button></div><div style="display:flex;align-items:baseline;gap:8px;margin:10px 0 5px"><strong style="font-size:21px">'+esc(x.name||"テスト")+'</strong><span class="test-pill">'+left+'</span></div><div class="sub">'+esc(x.date)+'</div>'+rows+'</div>'}
+function examForm(){const x=S.exam||{},plans=x.plans||{},o=document.createElement("div");o.className="ov";
+ o.innerHTML='<div class="card" style="width:min(100%,440px);max-width:440px;max-height:88vh;overflow:auto;text-align:left"><h2 style="margin:0 0 8px">📚 テスト計画</h2><label class="sub">テスト名</label><input class="xn" placeholder="例：学年末テスト" maxlength="30" value="'+esc(x.name||"")+'"><label class="sub">テスト日</label><input class="xd" type="date" value="'+esc(x.date||"")+'"><h3 style="font-size:15px;margin:14px 0 6px">教科ごとの目標・重点範囲</h3><p class="sub">目標点と、特に勉強したい単元を入力できます。</p><div class="xplans">'+S.subj.map((s,i)=>{const p=plans[s]||{};return'<div style="padding:8px 0;border-top:1px solid var(--ln)"><b>'+esc(s)+'</b><div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;margin-top:6px"><input data-xpt="'+i+'" type="number" min="0" max="1000" placeholder="目標点" value="'+esc(p.target||"")+'"><input data-xpf="'+i+'" maxlength="50" placeholder="重点範囲（例：関数・英文法）" value="'+esc(p.focus||"")+'"></div></div>'}).join("")+'</div><p class="sub" id="xerr"></p><button class="sm xok">保存</button> <button class="lnk xdl">計画を削除</button> <button class="lnk xcx">キャンセル</button></div>';
  document.body.appendChild(o);const q=a=>o.querySelector(a);q(".xcx").onclick=()=>o.remove();
  q(".xdl").onclick=()=>{S.exam=null;save();cloudSave();o.remove();draw()};
- q(".xok").onclick=()=>{const d=q(".xd").value;if(!d)return;S.exam={name:q(".xn").value.trim().slice(0,12)||"試験",date:d};save();cloudSave();o.remove();draw()}}
+ q(".xok").onclick=()=>{const d=q(".xd").value;if(!d)return q("#xerr").textContent="テスト日を設定してください。";const p={};S.subj.forEach((s,i)=>{const target=q('[data-xpt="'+i+'"]').value.trim(),focus=q('[data-xpf="'+i+'"]').value.trim();if(target||focus)p[s]={target,focus}});S.exam={name:q(".xn").value.trim().slice(0,30)||"テスト",date:d,plans:p};save();cloudSave();o.remove();draw()}}
 function cal(){const n=new Date(),f=new Date(n.getFullYear(),n.getMonth()+cm,1),Y=f.getFullYear(),M=f.getMonth(),nd=new Date(Y,M+1,0).getDate();
  let c=["日","月","火","水","木","金","土"].map(x=>"<span>"+x+"</span>").join(""),sum=0,days=0,ach=0,by={};
  for(let i=0;i<f.getDay();i++)c+='<i class="e"></i>';
@@ -502,7 +505,7 @@ function tcal(){const n=new Date(),f=new Date(n.getFullYear(),n.getMonth()+tcm,1
  return'<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><button class="chip" data-tm="-1">‹</button><h2 style="margin:0">'+Y+"年"+(M+1)+'月 のやること</h2><button class="chip" data-tm="1">›</button></div><div class="cal tcal">'+c+'</div><p class="sub">日付をタップすると、その日のやることを決められます。数字は「完了/全部」です。</p></div>'}
 function delSubj(i){const n=S.subj[i];if(n===undefined)return;if(S.run)return toast("勉強中は科目を消せません");if(S.subj.length<=1)return toast("科目は1つ以上必要です");
  if(!confirm("「"+n+"」を消しますか?\n(これまでの記録は残ります)"))return;S.subj.splice(i,1);if(S.cur>i)S.cur--;if(S.cur>=S.subj.length)S.cur=S.subj.length-1;save();cloudSave();draw()}
-function fitHome(){if(tab!="h")return;const v=$("#v"),r=v.querySelector(".ring"),td=v.querySelector(".todo");if(!r||!td)return;
+function fitHome(){if(tab!="h")return;const v=$("#v"),r=v.querySelector(".ring"),td=v.querySelector(".plan-card");if(!r||!td)return;
  r.style.width=r.style.height="240px";let o=0;[...v.children].forEach(c=>{if(c!==td)o+=c.offsetHeight+10});
  const def=130-(v.clientHeight-o-10),sz=Math.max(88,Math.min(240,240-Math.max(0,def)));
  r.style.width=r.style.height=sz+"px";const t=$("#tm");if(t)t.style.fontSize=Math.max(18,Math.min(46,sz*.2))+"px"}
@@ -596,7 +599,7 @@ $("#v").addEventListener("input",e=>{if(e.target.id=="pt")draftP=e.target.value}
 function fxDraw(){let o=$("#fx");if(!(S.run&&S.run.fx)){if(o)o.remove();return}
  if(!o){o=document.createElement("div");o.id="fx";o.innerHTML='<div class="clk"></div><div class="fxs"></div><div class="fxk sub"></div><div id="fxt" class="fxt">00:00</div><div class="fxbar"><i id="fxb"></i></div><div id="fxd" class="sub"></div><div class="fxbt"><button class="go" data-fp="1">⏸ 一時停止</button><button class="go stop" data-fe="1">おわる</button><button class="lnk" data-fq="1">もどる</button></div>';
   o.onclick=e=>{const d=e.target.dataset;if(d.fe)stop();if(d.fp)pauseToggle();if(d.fq){S.run.fx=false;save();draw()}};document.body.appendChild(o)}
- o.querySelector(".fxs").textContent=(S.subj[S.run.s]||"")+(S.run.paused?"・一時停止中":S.run.ph=="b"?"・休憩中☕":" に集中中");o.querySelector("[data-fp]").textContent=S.run.paused?"▶ 再開":"⏸ 一時停止";{const u=tdOf(key()).find(x=>!x.d);o.querySelector(".fxk").textContent=u?"📝 "+u.t:""}clock()}
+ o.querySelector(".fxs").textContent=(S.subj[S.run.s]||"")+(S.run.paused?"・一時停止中":S.run.ph=="b"?"・休憩中☕":" に集中中");o.querySelector("[data-fp]").textContent=S.run.paused?"▶ 再開":"⏸ 一時停止";{o.querySelector(".fxk").textContent=""}clock()}
 function fxUpd(d){const f=$("#fxt");if(!f||!S.run)return;f.textContent=d.tm;$("#fxd").textContent=d.lab;$("#fxb").style.width=d.pr*100+"%"}
 const isAcct=()=>acct&&!acct.isAnonymous,EM2=id=>id+"@study-island.invalid";
 function cloudSave(){if(!db||!uid||!isAcct())return Promise.resolve();S.t=Date.now();const o=Object.assign({},S);delete o.run;save();return db.doc("users/"+uid).set({data:JSON.stringify(o),t:S.t}).catch(e=>{fbErr=e.message})}
