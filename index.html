@@ -236,7 +236,7 @@ function islandHistoryView(kind){
  const group=kind==="group",names=group?TT:PT,icons=group?EM:PE,desc=group?GROUP_DESC:PERSONAL_DESC;
  let hist=group?Object.values(mem).flatMap(m=>Array.isArray(m.groupHistory)?m.groupHistory:[]):S.islandHistory;
  const byLevel=new Map();hist.forEach(x=>{const old=byLevel.get(x.level);if(!old||(!old.at&&x.at))byLevel.set(x.level,x)});
- const levels=group?LG:LP,totalSec=group?Object.keys(mem).reduce((a,id)=>a+(mem[id].totalSec||0)+la(mem[id]),0):Object.values(S.days).reduce((a,r)=>a+(r.sec||0),0);
+ const levels=group?LG:LP,totalSec=group?Object.keys(mem).reduce((a,id)=>a+(mem[id].totalSec||0)+la(mem[id]),0):Object.values(S.days).reduce((a,r)=>a+(r.sec||0),0)+el();
  const current=lvOf(totalSec/3600,levels);
  const rows=names.map((name,i)=>{const h=byLevel.get(i+1),done=i<=current;return '<div class="test-entry" style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:30px;min-width:38px;text-align:center">'+icons[i]+'</div><div style="flex:1;min-width:0"><b>Lv.'+(i+1)+' '+esc(name)+'</b><p class="sub" style="margin:3px 0">'+esc(desc[i])+'</p><div class="sub">'+(done?(h?historyDate(h.at):"達成済み（日時の記録なし）"):"未到達 ・ 必要時間 "+levels[i]+"時間")+'</div></div>'+(done?'<span class="test-pill">達成</span>':"")+'</div>'}).join("");
  const o=document.createElement("div");o.className="ov";o.innerHTML='<div class="card" style="width:min(100%,480px);max-height:88vh;overflow:auto;text-align:left"><h2 style="margin:0 0 5px">'+(group?"🌿 みんなの島の図鑑・履歴":"🏝️ 自分の島の図鑑・履歴")+'</h2><p class="sub">総勉強時間：<b>'+fmtT(totalSec)+'</b> ・ 現在 Lv.'+(current+1)+' '+esc(names[current])+'</p><p class="sub">各島の名前・説明と、到達した記録を確認できます。過去の日時が保存されていない達成分は日時なしで表示します。</p>'+rows+'<button class="sm" id="ihclose" style="width:100%;margin-top:10px">閉じる</button></div>';
@@ -317,7 +317,7 @@ const showDay=e=>{const c=e.target.closest&&e.target.closest("[data-k]"),b=$("#d
 $("#v").addEventListener("click",showDay);
 $("#nav").onclick=e=>{const c=e.target.closest("[data-t]");if(c){tab=c.dataset.t;draw()}};
 $("#v").onclick=e=>{const bt=e.target.closest&&e.target.closest("button")||e.target,d=bt.dataset;if(!d)return;
- if(d.ih){islandHistoryView(d.ih);return}
+ if(d.ih){save();if(d.ih==="personal")cloudSave();islandHistoryView(d.ih);return}
  if(e.target.id=="go")return S.run?stop():start();
  if(d.s!==undefined){S.cur=+d.s;save();draw()}
  if(d.add){const n=(prompt("科目の名前")||"").trim().slice(0,10);if(n){S.subj.push(n);S.cur=S.subj.length-1;save();cloudSave();draw()}}
