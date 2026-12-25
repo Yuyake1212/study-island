@@ -45,7 +45,7 @@ nav button.on{color:var(--sea);background:var(--bg);font-weight:700}
 .sm{border:0;background:var(--sea);color:#fff;border-radius:14px;padding:12px 28px;font:inherit;font-size:16px;margin-top:12px}
 .lnk{background:none;border:0;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:8px}
 @media(prefers-reduced-motion:no-preference){.ov .big{animation:pop .4s}@keyframes pop{from{transform:scale(.6);opacity:0}}}
-.mm{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.mm b{flex:1}
+.mm{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.mm b{flex:1}.mmstat{display:flex;flex-direction:column;align-items:flex-end;min-width:76px;line-height:1.35;white-space:nowrap}.mmstat small{font-size:11px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;z-index:20}
 .rk{width:28px;text-align:center}.val{font-weight:700;min-width:48px;text-align:right}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .mtr{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--ln);margin:10px 0}.mtr i{display:block;height:100%}
@@ -459,7 +459,7 @@ function soc(){
  const rk=shown.slice().sort((a,b)=>score(b)-score(a)||(mem[a].nick||"").localeCompare(mem[b].nick||""));
  const cb=i=>i==uid?'<span class="sub">応援 '+(mem[i].cheers||0)+'</span>':(S.chd&&S.chd[i]==key()?'<button class="chip" disabled>済</button>':'<button class="chip" data-ch="'+esc(i)+'">👏</button>');
  const row=(i,n,hid)=>{const m=mem[i],t=tds(m),dn=m.todayKey==key()&&(m.todaySec||0)>=m.goal*60;
-  return '<div class="mm"><span class="rk">'+(hid||t<=0?"":md[n]||n+1)+'</span><u class="dot" style="background:'+col[i]+'"></u><b>'+esc(m.nick||"?")+(i==uid?"(あなた)":"")+'</b><span class="sub">'+(live(m)?(isOn(m)?"📖勉強中":"📖勉強中(アプリ非表示)"):isOn(m)?"🟢使用中":dn?"✅":"")+'</span><span class="val">'+(hid?"非公開":P?Math.round(t/((m.goal||30)*60)*100)+"%":Math.floor(t/60)+"分")+'</span>'+cb(i)+'</div>'};
+  return '<div class="mm"><span class="rk">'+(hid||t<=0?"":md[n]||n+1)+'</span><u class="dot" style="background:'+col[i]+'"></u><b>'+esc(m.nick||"?")+(i==uid?"(あなた)":"")+'</b><span class="sub">'+(live(m)?(isOn(m)?"📖勉強中":"📖勉強中(アプリ非表示)"):isOn(m)?"🟢使用中":dn?"✅":"")+'</span><span class="mmstat"><span class="val">'+(hid?"非公開":P?Math.round(t/((m.goal||30)*60)*100)+"%":Math.floor(t/60)+"分")+'</span><small class="sub">'+(hid?"":'累計 '+fmtT(sec(i)))+'</small></span>'+cb(i)+'</div>'};
  return '<div class="card"><div style="font-size:56px;text-align:center">'+E[lv]+'</div><p class="sub" style="text-align:center">みんなの島 Lv.'+(lv+1)+" "+TT[lv]+(nx?" / 次の島：？？？・あと"+Math.ceil((nx-h)*10)/10+"時間":" / 最大!")+'</p><p class="sub" style="text-align:center;margin:2px 0 6px">グループ総勉強時間：<b>'+fmtT(T)+'</b></p><div class="bar"><i style="width:'+pc+'%"></i></div><div class="island-actions"><span>島の記録</span><button class="chip" data-ih="group">📖 図鑑・成長履歴を見る</button></div>'
  +'<div class="mtr">'+seg.map(x=>'<i style="width:'+(T?x[1]/T*100:0)+'%;background:'+x[2]+'"></i>').join("")+'</div><div class="lg">'+seg.map(x=>'<span><u style="background:'+x[2]+'"></u>'+esc(x[0])+" "+(T?Math.round(x[1]/T*100):0)+"%</span>").join("")+'</div></div>'
  +'<div class="card"><div class="chips" style="margin-top:0"><button class="chip'+(P?"":" on")+'" data-rm="t">今日の時間</button><button class="chip'+(P?" on":"")+'" data-rm="p">目標達成率</button></div>'
